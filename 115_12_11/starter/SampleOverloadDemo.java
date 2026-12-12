@@ -9,7 +9,16 @@ public class SampleOverloadDemo {
         Mission mission = new Mission(rover);
         mission.run(new int[] {1, 1, 2});
 
-        // TODO 4：建立同一台車的介面參考，依講義 C 的順序寫六個呼叫。
-        System.out.println("尚未完成");
+        // 同一台車的介面參考：和 rover 指向同一個物件，只是宣告型態不同。
+        SampleSource source = rover;
+        SampleTray tray = new SampleTray(4);
+        SampleTray empty = new SampleTray(0);
+
+        SampleReport.print("重型探測車", rover);   // Rover 參考 → 詳報（含能源）
+        SampleReport.print("重型探測車", source);  // SampleSource 參考 → 共用報表
+        SampleReport.print("樣本盒", tray);        // SampleTray 放不進 Rover → 共用報表
+        SampleReport.print("空盒", empty);         // 樣本盒 0 份 → 共用報表，再轉交 int 版
+        SampleReport.print("手動清點", 7);         // int → 手動清點
+        SampleReport.print("手動清點", 0);         // int 0 → 手動清點
     }
 }

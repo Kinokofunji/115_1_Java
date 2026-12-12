@@ -12,8 +12,10 @@ public class SampleReportDemo {
         SampleTray tray = new SampleTray(4);
         SampleTray empty = new SampleTray(0);
 
-        // TODO 2：先用原呼叫觀察變化，再依共用報表規格修正。
-        SampleReport.print("重型探測車", heavy);
+        // 新增 print(String, Rover) 後，以 Rover 參考呼叫會改選詳報（多出能源）。
+        // 舊入口規格是三行都印共用格式，所以改用同一台車的 SampleSource 參考傳入。
+        SampleSource heavySource = heavy;
+        SampleReport.print("重型探測車", heavySource);
         SampleReport.print("樣本盒", tray);
         SampleReport.print("空盒", empty);
     }
