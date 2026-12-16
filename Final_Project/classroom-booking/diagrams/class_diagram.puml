@@ -1,0 +1,62 @@
+@startuml
+title 校園教室借用系統 類別圖（spec v1.0）
+skinparam classAttributeIconSize 0
+
+abstract class Classroom {
+  - id : String
+  - capacity : int
+  + canHold(people : int) : boolean
+  + {abstract} getTypeName() : String
+  + {abstract} getMaxPeriods() : int
+  + getLabel() : String
+}
+class GeneralClassroom { + getMaxPeriods() : int  // 4 }
+class ComputerLab { + getMaxPeriods() : int  // 3 }
+class LectureHall { + getMaxPeriods() : int  // 8 }
+Classroom <|-- GeneralClassroom
+Classroom <|-- ComputerLab
+Classroom <|-- LectureHall
+
+interface Applicant {
+  + getId() : String
+  + getName() : String
+  + getTypeName() : String
+  + getDailyPeriodLimit() : int
+}
+class Student { + getDailyPeriodLimit() : int  // 4 }
+class Staff { + getDailyPeriodLimit() : int  // 8 }
+Applicant <|.. Student
+Applicant <|.. Staff
+
+class Booking {
+  - id : String
+  - day : int
+  - startPeriod : int
+  - endPeriod : int
+  - people : int
+  + getPeriodCount() : int
+  + overlaps(roomId, day, start, end) : boolean
+  + toLine() : String
+}
+Booking --> Classroom
+Booking --> Applicant
+
+class BookingResult {
+  - success : boolean
+  - message : String
+}
+
+class BookingSystem {
+  - classrooms : ArrayList<Classroom>
+  - bookings : ArrayList<Booking>
+  - nextNumber : int
+  + book(applicant, roomId, day, start, end, people) : BookingResult
+  + cancel(applicant, bookingId, today) : BookingResult
+  + bookingLines() : ArrayList<String>
+  + bookingLines(applicant : Applicant) : ArrayList<String>
+  + bookingLines(roomId : String, day : int) : ArrayList<String>
+}
+BookingSystem o--> "*" Classroom
+BookingSystem o--> "*" Booking
+BookingSystem ..> BookingResult
+@enduml

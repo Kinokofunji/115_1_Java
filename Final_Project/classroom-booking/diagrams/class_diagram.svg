@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="Microsoft JhengHei, Noto Sans TC, sans-serif" font-size="13">
+  <defs>
+    <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#333"/></marker>
+    <marker id="arr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333"/></marker>
+    <marker id="dia" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 Z" fill="#fff" stroke="#333"/></marker>
+  </defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="bold">校園教室借用系統 類別圖（spec v1.0）</text>
+
+  <!-- BookingSystem -->
+  <g>
+    <rect x="330" y="50" width="340" height="190" fill="#fdf3ec" stroke="#c96442" stroke-width="1.5"/>
+    <text x="500" y="70" text-anchor="middle" font-weight="bold">BookingSystem</text>
+    <line x1="330" y1="78" x2="670" y2="78" stroke="#c96442"/>
+    <text x="340" y="96">- classrooms : ArrayList&lt;Classroom&gt;</text>
+    <text x="340" y="113">- bookings : ArrayList&lt;Booking&gt;</text>
+    <text x="340" y="130">- nextNumber : int</text>
+    <line x1="330" y1="138" x2="670" y2="138" stroke="#c96442"/>
+    <text x="340" y="156">+ book(...) : BookingResult</text>
+    <text x="340" y="173">+ cancel(...) : BookingResult</text>
+    <text x="340" y="190">+ bookingLines()                       ← 過載</text>
+    <text x="340" y="207">+ bookingLines(Applicant)          ← 過載</text>
+    <text x="340" y="224">+ bookingLines(String, int)       ← 過載</text>
+  </g>
+
+  <!-- BookingResult -->
+  <g>
+    <rect x="740" y="80" width="220" height="80" fill="#fff" stroke="#333"/>
+    <text x="850" y="100" text-anchor="middle" font-weight="bold">BookingResult</text>
+    <line x1="740" y1="108" x2="960" y2="108" stroke="#333"/>
+    <text x="750" y="126">- success : boolean</text>
+    <text x="750" y="143">- message : String</text>
+  </g>
+  <line x1="670" y1="120" x2="740" y2="120" stroke="#333" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+
+  <!-- Classroom -->
+  <g>
+    <rect x="40" y="300" width="270" height="150" fill="#eef4f9" stroke="#2b5d7d" stroke-width="1.5"/>
+    <text x="175" y="318" text-anchor="middle" font-style="italic">«abstract»</text>
+    <text x="175" y="335" text-anchor="middle" font-weight="bold" font-style="italic">Classroom</text>
+    <line x1="40" y1="343" x2="310" y2="343" stroke="#2b5d7d"/>
+    <text x="50" y="361">- id : String</text>
+    <text x="50" y="378">- capacity : int</text>
+    <line x1="40" y1="386" x2="310" y2="386" stroke="#2b5d7d"/>
+    <text x="50" y="404">+ canHold(int) : boolean</text>
+    <text x="50" y="421" font-style="italic">+ getTypeName() : String</text>
+    <text x="50" y="438" font-style="italic">+ getMaxPeriods() : int</text>
+  </g>
+  <g>
+    <rect x="20" y="530" width="120" height="50" fill="#fff" stroke="#333"/>
+    <text x="80" y="550" text-anchor="middle" font-weight="bold">GeneralClassroom</text>
+    <text x="80" y="570" text-anchor="middle">最多 4 節</text>
+    <rect x="150" y="530" width="100" height="50" fill="#fff" stroke="#333"/>
+    <text x="200" y="550" text-anchor="middle" font-weight="bold">ComputerLab</text>
+    <text x="200" y="570" text-anchor="middle">最多 3 節</text>
+    <rect x="260" y="530" width="100" height="50" fill="#fff" stroke="#333"/>
+    <text x="310" y="550" text-anchor="middle" font-weight="bold">LectureHall</text>
+    <text x="310" y="570" text-anchor="middle">最多 8 節</text>
+  </g>
+  <line x1="80" y1="530" x2="140" y2="452" stroke="#333" marker-end="url(#tri)"/>
+  <line x1="200" y1="530" x2="185" y2="452" stroke="#333" marker-end="url(#tri)"/>
+  <line x1="310" y1="530" x2="240" y2="452" stroke="#333" marker-end="url(#tri)"/>
+
+  <!-- Booking -->
+  <g>
+    <rect x="390" y="320" width="230" height="170" fill="#fff" stroke="#333"/>
+    <text x="505" y="340" text-anchor="middle" font-weight="bold">Booking</text>
+    <line x1="390" y1="348" x2="620" y2="348" stroke="#333"/>
+    <text x="400" y="366">- id : String</text>
+    <text x="400" y="383">- day, startPeriod, endPeriod : int</text>
+    <text x="400" y="400">- people : int</text>
+    <line x1="390" y1="408" x2="620" y2="408" stroke="#333"/>
+    <text x="400" y="426">+ getPeriodCount() : int</text>
+    <text x="400" y="443">+ overlaps(...) : boolean</text>
+    <text x="400" y="460">+ isOwnedBy(Applicant) : boolean</text>
+    <text x="400" y="477">+ toLine() : String</text>
+  </g>
+  <line x1="390" y1="380" x2="312" y2="380" stroke="#333" marker-end="url(#arr)"/>
+  <line x1="620" y1="380" x2="698" y2="380" stroke="#333" marker-end="url(#arr)"/>
+
+  <!-- Applicant -->
+  <g>
+    <rect x="700" y="300" width="270" height="140" fill="#f1f7ee" stroke="#3b7a4a" stroke-width="1.5"/>
+    <text x="835" y="318" text-anchor="middle">«interface»</text>
+    <text x="835" y="335" text-anchor="middle" font-weight="bold">Applicant</text>
+    <line x1="700" y1="343" x2="970" y2="343" stroke="#3b7a4a"/>
+    <text x="710" y="361">+ getId() : String</text>
+    <text x="710" y="378">+ getName() : String</text>
+    <text x="710" y="395">+ getTypeName() : String</text>
+    <text x="710" y="412">+ getDailyPeriodLimit() : int</text>
+  </g>
+  <g>
+    <rect x="710" y="530" width="110" height="50" fill="#fff" stroke="#333"/>
+    <text x="765" y="550" text-anchor="middle" font-weight="bold">Student</text>
+    <text x="765" y="570" text-anchor="middle">每天 4 節</text>
+    <rect x="850" y="530" width="110" height="50" fill="#fff" stroke="#333"/>
+    <text x="905" y="550" text-anchor="middle" font-weight="bold">Staff</text>
+    <text x="905" y="570" text-anchor="middle">每天 8 節</text>
+  </g>
+  <line x1="765" y1="530" x2="800" y2="442" stroke="#333" stroke-dasharray="5,4" marker-end="url(#tri)"/>
+  <line x1="905" y1="530" x2="870" y2="442" stroke="#333" stroke-dasharray="5,4" marker-end="url(#tri)"/>
+
+  <!-- BookingSystem aggregations -->
+  <line x1="400" y1="241" x2="200" y2="298" stroke="#333" marker-start="url(#dia)" marker-end="url(#arr)"/>
+  <text x="270" y="262">*</text>
+  <line x1="505" y1="241" x2="505" y2="318" stroke="#333" marker-start="url(#dia)" marker-end="url(#arr)"/>
+  <text x="512" y="300">*</text>
+
+  <text x="500" y="625" text-anchor="middle" fill="#555">實線三角＝繼承（extends）　虛線三角＝實作（implements）　菱形＝BookingSystem 用 ArrayList 保存</text>
+</svg>
