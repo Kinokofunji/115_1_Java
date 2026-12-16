@@ -4,20 +4,16 @@
 
 | 欄位 | 本人紀錄 |
 |---|---|
-| 使用工具／方式 | 待填：真實AI、教師模擬建議或未使用 |
-| 目的與提問摘要 | 待填：SampleCase需求設計／審查，或F3所選錯誤建議 |
-| 建議與本人處理 | 待填：採納／拒絕理由、本人修改內容 |
-| 本人實際驗證 | 待填：反例、修改前後與重測，可引用LAB_REPORT F3 |
+| 使用工具／方式 | GitHub Copilot搭配本人執行 MissionLog 程式驗證|
+| 目的與提問摘要 | 確認 MissionLog 回放步驟紀錄、指令計數與能源/樣本統計邏輯是否正確 |
+| 建議與本人處理 | 採納符合 MissionLog 狀態與回放輸出規範的作法，確認 3 步驟執行（step 1: command=1, energy=14、step 2: command=1, energy=8、step 3: command=2, energy=6）與統計欄位（counts[0..3]=[0, 2, 1, 0]、steps=3, ok=3, rejected=0, ignored=0）皆正確|
+| 本人實際驗證 | 實際執行 MissionLog 程式，重測回放結果為 lowest energy=6、final energy=6、samples=5、actionCount=3 -> SUCCESS、battery=30.0，與預期相符|
 
 AI 的正確宣稱不能代替編譯執行。觀看教師展示只能記「教師示範觀察」；本人複驗才可記本人測試。
 
-## 完整填寫範例（虛構／模擬）
-
-以下為教師自編，假設一名學生做過這些操作，只示範填寫方式，不是你或作者的真實對話／實測證據。提交時刪除本範例，改填上表。
-
-| 欄位 | 虛構填寫示範 |
-|---|---|
-| 使用工具／方式 | 教師模擬建議，未呼叫真實AI服務 |
-| 目的與提問摘要 | 判讀「把電池本身存進歷史，之後再讀能源」是否保留當時狀態 |
-| 建議與本人處理 | 我拒絕這項建議；兩個索引指向同一電池，不是兩個時間點的快照。在副本重現後，恢復每步建立StepCard並保存當時能源 |
-| 本人實際驗證 | SnapshotDemo錯誤副本印出19/19及same object=true；恢復後兩筆command/energy為1/14、3/19，current=19、separate records=true。再跑{1,1,2}得6/5/3 SUCCESS、{3,9,0}得20/0/0 RETURNED，完整輸出放LAB_REPORT F3 |
+-------------------------------------------------------------------------
+Todo1&2:https://picgocloud.com/m/x8dq0dj4/315d7490-7493-45d2-9b37-f85c012ac4e6.png
+Todo3:https://picgocloud.com/m/x8dq0dj4/9d5344ae-ac59-42a1-8b17-ae869f656229.png
+Todo5:https://picgocloud.com/m/x8dq0dj4/65b14e15-7185-4d31-bd94-bafc5a3e4127.png
+Todo6:https://picgocloud.com/m/x8dq0dj4/fe712b19-61bc-4331-871a-6abc7799548d.png
+皆已完成

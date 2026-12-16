@@ -8,7 +8,7 @@ public class CompareMissions {
     // main：程式進入點。準備固定腳本 {1, 1, 2}，讓兩台新車各執行一次任務並印出報表。
     public static void main(String[] args) {
         int[] script = {1, 1, 2};
-        Rover rover1 = new Rover(20, 0);
+        Rover rover1 = new StandardRover(20, 0);
         Mission mission1 = new Mission(rover1);
 
         Rover rover2 = new HeavyRover(20, 0);

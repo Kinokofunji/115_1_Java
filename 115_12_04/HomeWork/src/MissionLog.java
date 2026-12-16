@@ -14,7 +14,7 @@ public class MissionLog {
     // runMission：建立一台探測車與一個任務，執行腳本後印出全部報表。
     // 方法名稱與參數沿用第 5 週，所以教師工具 FixedScriptMission、MissionLogCheck 不必修改。
     static void runMission(int[] script, int energy, int samples) {
-        Rover rover = new Rover(energy, samples);
+        Rover rover = new StandardRover(energy, samples);
         Mission mission = new Mission(rover);
         mission.run(script);
         printReplay(mission);

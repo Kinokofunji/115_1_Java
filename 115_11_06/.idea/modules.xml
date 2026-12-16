@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/115_11_06.iml" filepath="$PROJECT_DIR$/115_11_06.iml" />
+      <module fileurl="file://$PROJECT_DIR$/CombineClassDemo/CombineClassDemo.iml" filepath="$PROJECT_DIR$/CombineClassDemo/CombineClassDemo.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FirstClassDemo/FirstClassDemo.iml" filepath="$PROJECT_DIR$/FirstClassDemo/FirstClassDemo.iml" />
+      <module fileurl="file://$PROJECT_DIR$/ForthClassDemo/ForthClassDemo.iml" filepath="$PROJECT_DIR$/ForthClassDemo/ForthClassDemo.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Homework/Homework.iml" filepath="$PROJECT_DIR$/Homework/Homework.iml" />
+      <module fileurl="file://$PROJECT_DIR$/SecondClassDemo/SecondClassDemo.iml" filepath="$PROJECT_DIR$/SecondClassDemo/SecondClassDemo.iml" />
+      <module fileurl="file://$PROJECT_DIR$/ThirdClassDemo/ThirdClassDemo.iml" filepath="$PROJECT_DIR$/ThirdClassDemo/ThirdClassDemo.iml" />
+    </modules>
+  </component>
+</project>
