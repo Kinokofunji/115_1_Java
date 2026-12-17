@@ -8,9 +8,9 @@ import java.util.ArrayList;
 // 作用：提供預約、取消、查詢三個功能，並負責檢查規格裡的每一條規則。
 //       它只透過 Classroom 與 Applicant 這兩個型態工作，新增教室種類或申請人身分時，這個類別不必修改。
 public class BookingSystem {
-    // FIRST_PERIOD、LAST_PERIOD：一天的節次範圍（第 1～10 節），查詢時段表時用。
+    // FIRST_PERIOD、LAST_PERIOD：一天的節次範圍（第 1～14 節，spec v1.2），查詢時段表時用。
     public static final int FIRST_PERIOD = 1;
-    public static final int LAST_PERIOD = 10;
+    public static final int LAST_PERIOD = 14;
 
     // classrooms：所有登記的教室。三種教室都放在同一個 ArrayList<Classroom> 裡。
     private final ArrayList<Classroom> classrooms = new ArrayList<>();
@@ -132,7 +132,7 @@ public class BookingSystem {
                 + booking.getClassroom().getId() + " " + booking.getTimeText());
     }
 
-    // bookingLines（不帶參數）：全部有效預約，依預約先後，一筆一行。
+    // 查詢全部有效預約（依建立先後）
     public ArrayList<String> bookingLines() {
         ArrayList<String> lines = new ArrayList<>();
         for (Booking booking : bookings) {
@@ -141,8 +141,7 @@ public class BookingSystem {
         return lines;
     }
 
-    // bookingLines（帶 Applicant）：只列這個人的預約，依預約先後（AC-3.2）。
-    // 和上一個方法同名、參數不同，這是第 10 週學的「過載」。
+    // 查詢某人的預約（依建立先後，對應 AC-3.2）
     public ArrayList<String> bookingLines(Applicant applicant) {
         ArrayList<String> lines = new ArrayList<>();
         for (Booking booking : bookings) {
@@ -153,14 +152,14 @@ public class BookingSystem {
         return lines;
     }
 
-    // bookingLines（帶教室編號與天數）：某間教室某天的時段表，依節次先後（AC-3.1）。
-    // 從第 1 節掃到第 10 節，找「從這一節開始」的預約；同一間教室同一天不會重疊，所以每節最多一筆。
-    // 這樣不用排序，就能得到依節次排好的結果。
+    // 查詢某間教室某天的預約（依節次先後，對應 AC-3.1）
+    // 同教室同一天不會重疊，由第 1 節掃到第 14 節（LAST_PERIOD）即可依起始節次順序輸出
     public ArrayList<String> bookingLines(String roomId, int day) {
         ArrayList<String> lines = new ArrayList<>();
         for (int period = FIRST_PERIOD; period <= LAST_PERIOD; period++) {
             for (Booking booking : bookings) {
-                if (booking.getClassroom().getId().equals(roomId) && booking.getDay() == day
+                if (booking.getClassroom().getId().equals(roomId)
+                        && booking.getDay() == day
                         && booking.getStartPeriod() == period) {
                     lines.add(booking.toLine());
                 }
@@ -169,7 +168,7 @@ public class BookingSystem {
         return lines;
     }
 
-    // printBookings 三個過載：各自取得對應的清單，清單是空的就印規格規定的「沒有預約」訊息（AC-3.3）。
+    // 三個同名不同參數的 printBookings（方法過載），無資料時印出提示（對應 AC-3.3）
     public void printBookings() {
         printLines(bookingLines(), "目前沒有任何預約");
     }
@@ -182,7 +181,6 @@ public class BookingSystem {
         printLines(bookingLines(roomId, day), roomId + " 第" + day + "天 沒有預約");
     }
 
-    // printLines：三個 printBookings 共用的輸出步驟。
     private void printLines(ArrayList<String> lines, String emptyMessage) {
         if (lines.isEmpty()) {
             System.out.println(emptyMessage);

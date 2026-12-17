@@ -15,7 +15,7 @@ public class AcceptanceCheck {
 
     // main：依規格順序執行每一條 AC，最後印出總結。
     public static void main(String[] args) {
-        System.out.println("=== 校園教室借用系統 驗收檢查（spec v1.0）===");
+        System.out.println("=== 校園教室借用系統 驗收檢查（spec v1.2）===");
         ac11();
         ac12();
         ac13();
@@ -165,16 +165,17 @@ public class AcceptanceCheck {
                         && system.hasBooking("B1"));
     }
 
-    // AC-3.1：陳老師先借第 5-6 節、王小明後借第 1-2 節 → 時段表依節次先後：第 1-2 節在前。
+    // AC-3.1：陳老師先借第 13-14 節、王小明後借第 1-2 節 → 時段表依節次先後：第 1-2 節在前。
+    // 用最後兩節（v1.2 起一天有 14 節），確認時段表會掃到最後一節。
     private static void ac31() {
         BookingSystem system = newSystem();
-        system.book(chen(), "A101", 3, 5, 6, 40);
+        system.book(chen(), "A101", 3, 13, 14, 40);
         system.book(wang(), "A101", 3, 1, 2, 30);
         ArrayList<String> lines = system.bookingLines("A101", 3);
         check("AC-3.1", "教室時段表依節次先後排列",
                 lines.size() == 2
                         && lines.get(0).equals("B2｜A101 一般教室｜第3天 第1-2節｜王小明（學生）｜30 人")
-                        && lines.get(1).equals("B1｜A101 一般教室｜第3天 第5-6節｜陳老師（教職員）｜40 人"));
+                        && lines.get(1).equals("B1｜A101 一般教室｜第3天 第13-14節｜陳老師（教職員）｜40 人"));
     }
 
     // AC-3.2：王小明 2 筆、陳老師 1 筆 → 查詢王小明只列他的 2 筆，依預約先後。
