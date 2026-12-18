@@ -1,5 +1,5 @@
 @startuml
-title 校園教室借用系統 類別圖（spec v1.0）
+title 校園教室借用系統 類別圖（spec v1.4）
 skinparam classAttributeIconSize 0
 
 abstract class Classroom {
@@ -36,6 +36,7 @@ class Booking {
   - people : int
   + getPeriodCount() : int
   + overlaps(roomId, day, start, end) : boolean
+  + isOwnedBy(applicant : Applicant) : boolean
   + toLine() : String
 }
 Booking --> Classroom
@@ -55,6 +56,9 @@ class BookingSystem {
   + bookingLines() : ArrayList<String>
   + bookingLines(applicant : Applicant) : ArrayList<String>
   + bookingLines(roomId : String, day : int) : ArrayList<String>
+  + printBookings() : void
+  + printBookings(applicant : Applicant) : void
+  + printBookings(roomId : String, day : int) : void
 }
 BookingSystem o--> "*" Classroom
 BookingSystem o--> "*" Booking

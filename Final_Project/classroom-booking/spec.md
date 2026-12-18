@@ -92,7 +92,7 @@
 |---|---|---|
 | 「單次最多節數**依教室種類**」 | 抽象類別 `Classroom`，`GeneralClassroom`、`ComputerLab`、`LectureHall` 各自覆寫 `getMaxPeriods()` 與 `getTypeName()` | 編號、容量、檢查容量的程式三種教室都一樣，放在父類別；只有節數上限不同。新增一種教室只要多寫一個子類別 |
 | 「每日節數上限**依身分**」 | 介面 `Applicant`，`Student`、`Staff` 實作 | 兩者沒有共同程式碼要繼承，只是都要回答「每天最多幾節」 |
-| 「查詢全部」「查詢某人」「查詢某教室某天」 | `bookingLines()`、`bookingLines(Applicant)`、`bookingLines(String, int)` 過載，`printBookings` 也一樣 | 同一個「列出預約」動作，只是條件不同，用同一個名稱 |
+| 「查詢全部」「查詢某人」「查詢某教室某天」 | `bookingLines()`、`bookingLines(Applicant)`、`bookingLines(String, int)` 過載；`printBookings()`、`printBookings(Applicant)`、`printBookings(String, int)` 也是同樣三種參數的過載，共用 `printLines` 輸出 | 同一個「列出預約」動作，只是條件不同，用同一個名稱；「沒有資料就印提示、否則逐行印出」只寫在 `printLines` 一處 |
 
 `BookingSystem` 用 `ArrayList<Classroom>` 同時存放三種教室，用 `ArrayList<Booking>` 存放目前有效的預約。
 
@@ -105,4 +105,4 @@
 | v1.1.1 | 1.1.1版：AI_USAGE內容修正 |
 | v1.2 | 節次範圍由第 1～10 節改為第 1～14 節：修改第 2 節說明、第 4 節輸入契約；AC-3.1 陳老師的預約改為第 13-14 節，驗證時段表會列到最後一節。AC 仍為 12 條 |
 | v1.3 | US-1 改為學生班會情境：故事改為「身為學生，我要預約某間教室某天的連續幾節，以便開班會」，第 1 節背景同步修改；AC-1.3、AC-1.4 的預約人由陳老師改為王小明；AC-1.5 移除陳老師的部分，改為驗證「上限每人分開算」（李小華預約同一時段成功）。注意：教職員每天 8 節目前沒有 AC 驗證，待全組決定是否另立故事。AC 仍為 12 條 |
-| v1.4 | 維持 3 個故事：US-1 故事改為「身為學生或教職員，我要預約某間教室某天的連續幾節，以便開班會或辦活動」，第 1 節背景同步修改；新增 AC-1.6，驗證教職員每天上限 8 節（剛好 8 節成功、第 9 節拒絕），補回 v1.3 移除的驗證。AC 共 13 條 |
+| v1.4 | 維持 3 個故事：US-1 故事改為「身為學生或教職員，我要預約某間教室某天的連續幾節，以便開班會或辦活動」，第 1 節背景同步修改；新增 AC-1.6，驗證教職員每天上限 8 節（剛好 8 節成功、第 9 節拒絕），補回 v1.3 移除的驗證。類別圖同步更新：標題改為 v1.4，補上 `Booking.isOwnedBy` 與三個 `printBookings` 過載；第 5 節設計表同步說明 `printBookings` 與 `printLines`。AC 共 13 條 |
