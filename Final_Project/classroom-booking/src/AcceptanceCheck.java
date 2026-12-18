@@ -15,12 +15,13 @@ public class AcceptanceCheck {
 
     // main：依規格順序執行每一條 AC，最後印出總結。
     public static void main(String[] args) {
-        System.out.println("=== 校園教室借用系統 驗收檢查（spec v1.2）===");
+        System.out.println("=== 校園教室借用系統 驗收檢查（spec v1.4）===");
         ac11();
         ac12();
         ac13();
         ac14();
         ac15();
+        ac16();
         ac21();
         ac22();
         ac23();
@@ -91,7 +92,7 @@ public class AcceptanceCheck {
     // AC-1.3：電腦教室單次最多 3 節 → 預約 4 節被拒絕。
     private static void ac13() {
         BookingSystem system = newSystem();
-        BookingResult result = system.book(chen(), "C201", 3, 1, 4, 20);
+        BookingResult result = system.book(wang(), "C201", 3, 1, 4, 20);
         check("AC-1.3", "電腦教室單次超過3節被拒絕",
                 !result.isSuccess()
                         && result.getMessage().equals("拒絕：電腦教室 單次最多 3 節")
@@ -101,25 +102,25 @@ public class AcceptanceCheck {
     // AC-1.4：C201 容量 40 → 50 人被拒絕。
     private static void ac14() {
         BookingSystem system = newSystem();
-        BookingResult result = system.book(chen(), "C201", 3, 1, 2, 50);
+        BookingResult result = system.book(wang(), "C201", 3, 1, 2, 50);
         check("AC-1.4", "人數超過容量被拒絕",
                 !result.isSuccess()
                         && result.getMessage().equals("拒絕：C201 容量 40 人，不足 50 人")
                         && system.getBookingCount() == 0);
     }
 
-    // AC-1.5：學生每天上限 4 節、教職員 8 節。
-    // 王小明第 5 天已借 4 節，再借 1 節被拒絕；陳老師同日已借 4 節，再借 4 節（共 8 節）成功。
+    // AC-1.5：學生每天上限 4 節，而且每人分開算。
+    // 王小明第 5 天已借 4 節，再借 1 節被拒絕、筆數不變；李小華借同一時段成功。
     private static void ac15() {
         BookingSystem system = newSystem();
         system.book(wang(), "A101", 5, 1, 4, 30);
-        BookingResult student = system.book(wang(), "A102", 5, 6, 6, 10);
-        boolean studentOk = !student.isSuccess()
-                && student.getMessage().equals("拒絕：王小明 第5天 已預約 4 節，學生每天上限 4 節");
-        system.book(chen(), "H301", 5, 1, 4, 100);
-        BookingResult staff = system.book(chen(), "A102", 5, 6, 9, 30);
-        check("AC-1.5", "學生每天上限4節、教職員上限8節",
-                studentOk && staff.isSuccess() && system.periodsOnDay(chen(), 5) == 8);
+        BookingResult wangResult = system.book(wang(), "A102", 5, 6, 6, 10);
+        boolean wangOk = !wangResult.isSuccess()
+                && wangResult.getMessage().equals("拒絕：王小明 第5天 已預約 4 節，學生每天上限 4 節")
+                && system.getBookingCount() == 1;
+        BookingResult leeResult = system.book(lee(), "A102", 5, 6, 6, 10);
+        check("AC-1.5", "學生每天上限4節，每人分開算",
+                wangOk && leeResult.isSuccess() && system.getBookingCount() == 2);
     }
 
     // AC-2.1：第 2 天取消第 3 天的 B1 → 成功；時段釋出，李小華可以借，編號 B2（不重複使用 B1）。
@@ -198,5 +199,19 @@ public class AcceptanceCheck {
                 system.bookingLines("A101", 3).isEmpty()
                         && system.bookingLines(wang()).isEmpty()
                         && system.bookingLines().isEmpty());
+    }
+
+    // AC-1.6：教職員每天上限 8 節（和 AC-1.5 學生的 4 節對照）。
+    // 陳老師第 5 天已借 4 節，再借 4 節（共 8 節）成功；再借第 9 節被拒絕、筆數不變。
+    private static void ac16() {
+        BookingSystem system = newSystem();
+        system.book(chen(), "H301", 5, 1, 4, 100);
+        BookingResult eighth = system.book(chen(), "A102", 5, 6, 9, 30);
+        BookingResult ninth = system.book(chen(), "A102", 5, 10, 10, 30);
+        check("AC-1.6", "教職員每天上限8節：剛好8節成功、第9節拒絕",
+                eighth.isSuccess()
+                        && !ninth.isSuccess()
+                        && ninth.getMessage().equals("拒絕：陳老師 第5天 已預約 8 節，教職員每天上限 8 節")
+                        && system.getBookingCount() == 2);
     }
 }
