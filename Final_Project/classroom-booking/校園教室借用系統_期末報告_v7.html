@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校園教室借用系統｜期末報告</title>
+<style>
+  :root {
+    --navy: #12406E;
+    --gold: #E3A52A;
+    --gold-text: #9A6500;
+    --blue-bg: #EEF3FA;
+    --cream: #FDF4E3;
+    --green-bg: #E6F0E8;
+    --red: #C0392B;
+    --ink: #222;
+    --muted: #6B7280;
+    --code-bg: #1E2430;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #2B2F36; overflow: hidden;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif; color: var(--ink); }
+
+  /* 舞台：固定 1456×819 設計尺寸，依視窗等比縮放 */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1456px; height: 819px;
+    transform-origin: center center; }
+  .slide { position: absolute; inset: 0; background: #fff; padding: 56px 64px 0;
+    display: none; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .slide.active { display: block; }
+  .slide h2 { color: var(--navy); font-size: 46px; font-weight: 800; margin: 4px 14px 40px; letter-spacing: 1px; }
+  .footer { position: absolute; left: 78px; right: 70px; bottom: 30px; display: flex;
+    justify-content: space-between; font-size: 15px; color: var(--muted); }
+
+  /* 封面與結尾 */
+  .cover { background: var(--navy); color: #fff; padding: 108px 100px; }
+  .cover .logo { width: 88px; height: 100px; }
+  .cover h1 { font-size: 72px; font-weight: 800; margin-top: 108px; letter-spacing: 4px; }
+  .cover p { font-size: 28px; color: #DDE6F2; margin-top: 26px; line-height: 1.6; }
+
+  /* 通用卡片 */
+  .card { background: var(--blue-bg); border-radius: 10px; padding: 24px 28px; }
+  .card.cream { background: var(--cream); }
+  .card h3 { color: var(--navy); font-size: 26px; font-weight: 800; }
+  .card.cream h3 { color: var(--gold-text); }
+  .card p { font-size: 21px; line-height: 1.5; margin-top: 8px; }
+  .icon-circle { width: 82px; height: 82px; border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .icon-circle.blue { background: var(--blue-bg); }
+  .icon-circle svg { width: 40px; height: 40px; }
+
+  /* 第 2 頁 */
+  .why { display: grid; grid-template-columns: 1fr 628px; gap: 70px; }
+  .why .label { font-size: 24px; font-weight: 700; color: #555; margin-bottom: 28px; }
+  .why .item { display: flex; gap: 28px; margin-bottom: 54px; }
+  .why .item h3 { color: var(--navy); font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .why .item p { font-size: 20px; margin-top: 16px; }
+  .why .note { font-size: 16px; color: var(--muted); position: absolute; left: 66px; top: 672px; }
+  .why .check { background: var(--cream); border-radius: 12px; padding: 32px 34px; height: 540px; margin-top: -2px; }
+  .why .check h3 { color: var(--gold-text); font-size: 27px; font-weight: 800; margin-bottom: 30px; }
+  .why .check .row { display: flex; align-items: center; gap: 22px; margin-bottom: 48px; font-size: 25px; }
+  .why .check .row .icon-circle { width: 76px; height: 76px; }
+  .why .check .end { color: var(--navy); font-weight: 800; font-size: 23px; margin-top: -6px; }
+
+  /* 第 3 頁 */
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .three .card { height: 250px; padding: 28px 32px; }
+  .three .head { display: flex; align-items: center; gap: 26px; }
+  .three .head h3 { font-size: 32px; }
+  .three .card p { margin-top: 26px; }
+  .sub { color: var(--navy); font-size: 25px; font-weight: 800; margin: 42px 0 20px; }
+  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .four .card { height: 158px; }
+  .four .card p { font-size: 20px; }
+  .italic-note { font-style: italic; color: var(--muted); font-size: 20px; margin-top: 30px; }
+
+  /* 第 4 頁 */
+  .arch { display: grid; grid-template-columns: 820px 1fr; gap: 30px; margin-top: -14px; }
+  .arch .diagram svg { width: 100%; height: auto; display: block; }
+  .arch .cards { display: flex; flex-direction: column; gap: 18px; }
+  .arch .card { padding: 18px 22px; }
+  .arch .card h3 { font-size: 24px; }
+  .arch .card p { font-size: 19px; margin-top: 6px; }
+
+  /* 第 5 頁 */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+  .step { border-radius: 10px; padding: 24px 22px; height: 316px; background: var(--blue-bg); }
+  .step.cream { background: var(--cream); }
+  .step .num { width: 60px; height: 60px; border-radius: 50%; background: var(--navy); color: #fff;
+    font-size: 22px; display: flex; align-items: center; justify-content: center; }
+  .step.cream .num { background: var(--gold); }
+  .step h3 { color: var(--navy); font-size: 26px; font-weight: 800; margin: 28px 0 18px; }
+  .step code { font-family: Consolas, "Courier New", monospace; font-size: 15px; display: block; line-height: 1.4; }
+  .step .fail { color: var(--red); font-size: 19px; margin-top: 40px; }
+  .step.cream .fail { color: var(--gold-text); font-weight: 800; }
+  .band { border-radius: 10px; padding: 24px 28px; font-size: 22px; margin-top: 34px; }
+  .band.green { background: var(--green-bg); }
+  .band.blue { background: var(--blue-bg); margin-top: 18px; }
+  .band b { color: var(--navy); }
+
+  /* 第 6、7 頁：終端機畫面 */
+  .demo { display: grid; grid-template-columns: 906px 1fr; gap: 34px; margin-top: -8px; }
+  .term { background: var(--code-bg); border-radius: 8px; height: 584px; padding: 18px 22px;
+    font-family: Consolas, "Microsoft JhengHei", monospace; font-size: 18px; line-height: 1.48; color: #E5E7EB; white-space: pre; }
+  .term .dim { color: #A0A7B4; }
+  .term .ok { color: #9FD3A5; }
+  .term .no { color: #F08A80; }
+  .term .bold { font-weight: 800; color: #fff; }
+  .side h3.side-title { color: var(--navy); font-size: 25px; font-weight: 800; margin: 10px 0 22px; }
+  .side .card { height: 144px; margin-bottom: 20px; padding: 20px 22px; }
+  .side .card h3 { font-size: 23px; }
+  .side .card p { font-size: 19px; }
+  .pairs .pair { display: flex; background: var(--blue-bg); border-radius: 8px; padding: 0 22px;
+    height: 74px; align-items: center; margin-bottom: 14px; font-size: 20px; }
+  .pairs .pair b { color: var(--navy); width: 180px; }
+
+  /* 第 8 頁 */
+  .files .card { height: 502px; padding: 28px 32px; }
+  .files .card h3 { font-size: 28px; margin-top: 30px; }
+  .files .card .path { color: var(--muted); font-size: 18px; margin: 18px 0 22px; }
+  .files ul { padding-left: 38px; font-size: 22px; line-height: 1.5; }
+  .files li { margin-bottom: 12px; }
+
+  /* 操作列 */
+  #nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex;
+    gap: 10px; align-items: center; background: rgba(0,0,0,.55); padding: 6px 12px; border-radius: 22px;
+    color: #fff; font-size: 14px; z-index: 10; opacity: .25; transition: opacity .2s; }
+  #nav:hover { opacity: 1; }
+  #nav button { background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 14px;
+    padding: 3px 12px; cursor: pointer; font-size: 14px; font-family: inherit; }
+
+  /* 列印：每頁一張投影片 */
+  @media print {
+    @page { size: 1456px 819px; margin: 0; }
+    html, body { overflow: visible; background: #fff; height: auto; }
+    #stage { position: static; transform: none !important; width: 1456px; height: auto; }
+    .slide { display: block !important; position: relative; width: 1456px; height: 819px;
+      box-shadow: none; page-break-after: always; break-after: page; }
+    #nav { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 圖示（自繪 SVG） -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-cal" viewBox="0 0 40 44"><rect x="8" y="0" width="5" height="8" rx="1.5"/><rect x="27" y="0" width="5" height="8" rx="1.5"/><rect x="0" y="5" width="40" height="8" rx="3"/><path d="M0 15h40v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4z"/><path d="M10 28l6 6 13-13" stroke="var(--bg,#fff)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 32 42"><path d="M0 3a3 3 0 0 1 3-3h17l12 12v27a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z"/><path d="M20 0v12h12" fill="#fff" opacity=".35"/><rect x="7" y="20" width="18" height="3" fill="#fff"/><rect x="7" y="26" width="18" height="3" fill="#fff"/><rect x="7" y="32" width="18" height="3" fill="#fff"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" fill="none" stroke="#B83A3A" stroke-width="6"/><path d="M8.5 8.5l23 23" stroke="#B83A3A" stroke-width="6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 44 36"><circle cx="15" cy="9" r="9"/><path d="M0 34c0-9 6-14 15-14s15 5 15 14v2H0z"/><path d="M30 17l4 4 8-8" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 44 40"><path d="M22 2L42 38H2z" fill="#E3A52A" stroke="#E3A52A" stroke-width="4" stroke-linejoin="round"/><rect x="19.5" y="14" width="5" height="12" rx="2" fill="#fff"/><circle cx="22" cy="31.5" r="2.8" fill="#fff"/></symbol>
+    <symbol id="i-search" viewBox="0 0 40 40"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="6"/><path d="M25 25l11 11" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></symbol>
+    <symbol id="i-box" viewBox="0 0 44 36"><path d="M4 10l18 6 18-6v20l-18 6-18-6z"/><path d="M0 4l18-4 4 6-18 6zM44 4L26 0l-4 6 18 6z"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 48 40"><rect x="22" y="0" width="4" height="8"/><circle cx="24" cy="3" r="3.5"/><rect x="6" y="8" width="36" height="30" rx="7"/><rect x="0" y="18" width="4" height="12" rx="2"/><rect x="44" y="18" width="4" height="12" rx="2"/><circle cx="17" cy="21" r="4" fill="#fff"/><circle cx="31" cy="21" r="4" fill="#fff"/><rect x="16" y="29" width="16" height="3" rx="1.5" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+
+<!-- 1 封面 -->
+<section class="slide cover active">
+  <svg class="logo" style="color:var(--gold);fill:var(--gold);--bg:var(--navy)"><use href="#i-cal"/></svg>
+  <h1>校園教室借用系統</h1>
+  <p>讓學生、教職員自己預約教室，系統自動檢查衝突與上限<br>許畯喬・楊以撒・謝智璿</p>
+</section>
+
+<!-- 2 為什麼做 -->
+<section class="slide">
+  <h2>為什麼做：借教室要靠人工一一確認</h2>
+  <div class="why">
+    <div>
+      <div class="label">世新現在借教室</div>
+      <div class="item">
+        <div class="icon-circle blue"><svg style="fill:var(--navy)"><use href="#i-doc"/></svg></div>
+        <div><h3>線上申請，人工審核</h3><p>到空間借用系統填單，再由總務處核定</p></div>
+      </div>
+      <div class="item">
+        <div class="icon-circle blue"><svg style="fill:var(--navy);--bg:var(--blue-bg)"><use href="#i-cal"/></svg></div>
+        <div><h3>只能借沒排課的教室</h3><p>平日只開放未排課教室，假日只開放 G 棟</p></div>
+      </div>
+      <div class="note">以上流程依世新空間借用說明</div>
+    </div>
+    <div class="check">
+      <h3>審核時要確認的事</h3>
+      <div class="row"><div class="icon-circle"><svg><use href="#i-ban"/></svg></div>這個時段被別人借走了嗎？</div>
+      <div class="row"><div class="icon-circle"><svg style="fill:var(--navy);color:var(--navy)"><use href="#i-user"/></svg></div>教室坐得下這麼多人嗎？</div>
+      <div class="row"><div class="icon-circle"><svg><use href="#i-warn"/></svg></div>是不是一次、一天借太多？</div>
+      <div class="end">靠人工比對容易漏看 → 交給程式自動檢查</div>
+    </div>
+  </div>
+  <div class="footer"><span>校園教室借用系統｜期末專題（精簡版 SDD）</span><span>2</span></div>
+</section>
+
+<!-- 3 做什麼 -->
+<section class="slide">
+  <h2>做什麼：三個功能、四項自動檢查</h2>
+  <div class="three">
+    <div class="card"><div class="head"><div class="icon-circle"><svg style="fill:var(--navy)"><use href="#i-cal"/></svg></div><h3>預約</h3></div>
+      <p>學生、教職員自己預約，例如開班會、辦活動</p></div>
+    <div class="card"><div class="head"><div class="icon-circle"><svg><use href="#i-ban"/></svg></div><h3>取消</h3></div>
+      <p>只能取消自己的，使用當天不能取消</p></div>
+    <div class="card"><div class="head"><div class="icon-circle"><svg style="color:var(--navy)"><use href="#i-search"/></svg></div><h3>查詢</h3></div>
+      <p>查教室某天的時段表、查某人的預約</p></div>
+  </div>
+  <div class="sub">預約時自動檢查</div>
+  <div class="four">
+    <div class="card cream"><h3>時段衝突</h3><p>重疊就拒絕，相鄰可借</p></div>
+    <div class="card cream"><h3>教室容量</h3><p>人數不能超過容量</p></div>
+    <div class="card cream"><h3>一次幾節</h3><p>一般 4、電腦 3、演講廳 8</p></div>
+    <div class="card cream"><h3>一天幾節</h3><p>學生 4、教職員 8</p></div>
+  </div>
+  <p class="italic-note">節數上限為本專題自訂；被拒絕時只回報一個原因，資料不會改變</p>
+  <div class="footer"><span>校園教室借用系統｜期末專題（精簡版 SDD）</span><span>3</span></div>
+</section>
+
+<!-- 4 架構圖 -->
+<section class="slide">
+  <h2>架構圖：四組類別</h2>
+  <div class="arch">
+    <div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" font-family="Microsoft JhengHei, Noto Sans TC, sans-serif" font-size="13">
+  <defs>
+    <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#fff" stroke="#333"/></marker>
+    <marker id="arr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333"/></marker>
+    <marker id="dia" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto"><path d="M1,5 L8,1 L15,5 L8,9 Z" fill="#fff" stroke="#333"/></marker>
+  </defs>
+  <rect width="1000" height="700" fill="#fff"/>
+  <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="bold">校園教室借用系統 類別圖（spec v1.4）</text>
+
+  <!-- BookingSystem -->
+  <g>
+    <rect x="330" y="50" width="340" height="235" fill="#fdf3ec" stroke="#c96442" stroke-width="1.5"/>
+    <text x="500" y="70" text-anchor="middle" font-weight="bold">BookingSystem</text>
+    <line x1="330" y1="78" x2="670" y2="78" stroke="#c96442"/>
+    <text x="340" y="96">- classrooms : ArrayList&lt;Classroom&gt;</text>
+    <text x="340" y="113">- bookings : ArrayList&lt;Booking&gt;</text>
+    <text x="340" y="130">- nextNumber : int</text>
+    <line x1="330" y1="138" x2="670" y2="138" stroke="#c96442"/>
+    <text x="340" y="156">+ book(...) : BookingResult</text>
+    <text x="340" y="173">+ cancel(...) : BookingResult</text>
+    <text x="340" y="190">+ bookingLines()</text>
+    <text x="340" y="207">+ bookingLines(Applicant)</text>
+    <text x="340" y="224">+ bookingLines(String, int)</text>
+    <text x="340" y="241">+ printBookings()</text>
+    <text x="340" y="258">+ printBookings(Applicant)</text>
+    <text x="340" y="275">+ printBookings(String, int)</text>
+    <path d="M555,184 l8,0 l0,44 l-8,0" fill="none" stroke="#c96442"/>
+    <text x="568" y="210" fill="#c96442">過載 ×3</text>
+    <path d="M555,235 l8,0 l0,44 l-8,0" fill="none" stroke="#c96442"/>
+    <text x="568" y="261" fill="#c96442">過載 ×3</text>
+  </g>
+
+  <!-- BookingResult -->
+  <g>
+    <rect x="740" y="80" width="220" height="80" fill="#fff" stroke="#333"/>
+    <text x="850" y="100" text-anchor="middle" font-weight="bold">BookingResult</text>
+    <line x1="740" y1="108" x2="960" y2="108" stroke="#333"/>
+    <text x="750" y="126">- success : boolean</text>
+    <text x="750" y="143">- message : String</text>
+  </g>
+  <line x1="670" y1="120" x2="740" y2="120" stroke="#333" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+
+  <!-- Classroom -->
+  <g>
+    <rect x="40" y="355" width="270" height="150" fill="#eef4f9" stroke="#2b5d7d" stroke-width="1.5"/>
+    <text x="175" y="373" text-anchor="middle" font-style="italic">«abstract»</text>
+    <text x="175" y="390" text-anchor="middle" font-weight="bold" font-style="italic">Classroom</text>
+    <line x1="40" y1="398" x2="310" y2="398" stroke="#2b5d7d"/>
+    <text x="50" y="416">- id : String</text>
+    <text x="50" y="433">- capacity : int</text>
+    <line x1="40" y1="441" x2="310" y2="441" stroke="#2b5d7d"/>
+    <text x="50" y="459">+ canHold(int) : boolean</text>
+    <text x="50" y="476" font-style="italic">+ getTypeName() : String</text>
+    <text x="50" y="493" font-style="italic">+ getMaxPeriods() : int</text>
+  </g>
+  <g>
+    <rect x="20" y="585" width="120" height="50" fill="#fff" stroke="#333"/>
+    <text x="80" y="605" text-anchor="middle" font-weight="bold">GeneralClassroom</text>
+    <text x="80" y="625" text-anchor="middle">最多 4 節</text>
+    <rect x="150" y="585" width="100" height="50" fill="#fff" stroke="#333"/>
+    <text x="200" y="605" text-anchor="middle" font-weight="bold">ComputerLab</text>
+    <text x="200" y="625" text-anchor="middle">最多 3 節</text>
+    <rect x="260" y="585" width="100" height="50" fill="#fff" stroke="#333"/>
+    <text x="310" y="605" text-anchor="middle" font-weight="bold">LectureHall</text>
+    <text x="310" y="625" text-anchor="middle">最多 8 節</text>
+  </g>
+  <line x1="80" y1="585" x2="140" y2="507" stroke="#333" marker-end="url(#tri)"/>
+  <line x1="200" y1="585" x2="185" y2="507" stroke="#333" marker-end="url(#tri)"/>
+  <line x1="310" y1="585" x2="240" y2="507" stroke="#333" marker-end="url(#tri)"/>
+
+  <!-- Booking -->
+  <g>
+    <rect x="390" y="375" width="230" height="170" fill="#fff" stroke="#333"/>
+    <text x="505" y="395" text-anchor="middle" font-weight="bold">Booking</text>
+    <line x1="390" y1="403" x2="620" y2="403" stroke="#333"/>
+    <text x="400" y="421">- id : String</text>
+    <text x="400" y="438">- day, startPeriod, endPeriod : int</text>
+    <text x="400" y="455">- people : int</text>
+    <line x1="390" y1="463" x2="620" y2="463" stroke="#333"/>
+    <text x="400" y="481">+ getPeriodCount() : int</text>
+    <text x="400" y="498">+ overlaps(...) : boolean</text>
+    <text x="400" y="515">+ isOwnedBy(Applicant) : boolean</text>
+    <text x="400" y="532">+ toLine() : String</text>
+  </g>
+  <line x1="390" y1="435" x2="312" y2="435" stroke="#333" marker-end="url(#arr)"/>
+  <line x1="620" y1="435" x2="698" y2="435" stroke="#333" marker-end="url(#arr)"/>
+
+  <!-- Applicant -->
+  <g>
+    <rect x="700" y="355" width="270" height="140" fill="#f1f7ee" stroke="#3b7a4a" stroke-width="1.5"/>
+    <text x="835" y="373" text-anchor="middle">«interface»</text>
+    <text x="835" y="390" text-anchor="middle" font-weight="bold">Applicant</text>
+    <line x1="700" y1="398" x2="970" y2="398" stroke="#3b7a4a"/>
+    <text x="710" y="416">+ getId() : String</text>
+    <text x="710" y="433">+ getName() : String</text>
+    <text x="710" y="450">+ getTypeName() : String</text>
+    <text x="710" y="467">+ getDailyPeriodLimit() : int</text>
+  </g>
+  <g>
+    <rect x="710" y="585" width="110" height="50" fill="#fff" stroke="#333"/>
+    <text x="765" y="605" text-anchor="middle" font-weight="bold">Student</text>
+    <text x="765" y="625" text-anchor="middle">每天 4 節</text>
+    <rect x="850" y="585" width="110" height="50" fill="#fff" stroke="#333"/>
+    <text x="905" y="605" text-anchor="middle" font-weight="bold">Staff</text>
+    <text x="905" y="625" text-anchor="middle">每天 8 節</text>
+  </g>
+  <line x1="765" y1="585" x2="800" y2="497" stroke="#333" stroke-dasharray="5,4" marker-end="url(#tri)"/>
+  <line x1="905" y1="585" x2="870" y2="497" stroke="#333" stroke-dasharray="5,4" marker-end="url(#tri)"/>
+
+  <!-- BookingSystem aggregations -->
+  <line x1="400" y1="286" x2="200" y2="353" stroke="#333" marker-start="url(#dia)" marker-end="url(#arr)"/>
+  <text x="268" y="312">*</text>
+  <line x1="505" y1="286" x2="505" y2="373" stroke="#333" marker-start="url(#dia)" marker-end="url(#arr)"/>
+  <text x="512" y="355">*</text>
+
+  <text x="500" y="680" text-anchor="middle" fill="#555">實線三角＝繼承（extends）　虛線三角＝實作（implements）　菱形＝BookingSystem 用 ArrayList 保存</text>
+</svg>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>BookingSystem（核心）</h3><p>兩個 ArrayList 存教室與預約；book、cancel、bookingLines／printBookings（過載）</p></div>
+      <div class="card"><h3>Classroom（抽象類別）</h3><p>一般教室、電腦教室、演講廳 extends，覆寫一次最多幾節</p></div>
+      <div class="card"><h3>Applicant（介面）</h3><p>Student、Staff implements，各自決定每天最多幾節</p></div>
+      <div class="card"><h3>Booking（一筆預約）</h3><p>記住哪間教室、哪個人；判斷重疊、是不是本人</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>校園教室借用系統｜期末專題（精簡版 SDD）</span><span>4</span></div>
+</section>
+
+<!-- 5 五道檢查 -->
+<section class="slide">
+  <h2>怎麼串起來：一次預約的五道檢查</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h3>找教室</h3><code>BookingSystem<br>從清單找教室</code><div class="fail">查無教室</div></div>
+    <div class="step"><div class="num">2</div><h3>坐得下嗎</h3><code>Classroom<br>canHold()</code><div class="fail">容量不足</div></div>
+    <div class="step cream"><div class="num">3</div><h3>一次幾節</h3><code>Classroom<br>getMaxPeriods()</code><div class="fail">多型：3 種教室各自回答</div></div>
+    <div class="step"><div class="num">4</div><h3>有衝突嗎</h3><code>Booking<br>overlaps()</code><div class="fail">時段已被預約</div></div>
+    <div class="step cream"><div class="num">5</div><h3>一天幾節</h3><code>Applicant<br>getDailyPeriodLimit()</code><div class="fail">多型：學生 4、教職員 8</div></div>
+  </div>
+  <div class="band green">五關都通過 → 建立新的 Booking、配發編號 B1、B2…，放進清單；任何一關沒過 → 回傳原因，資料不變</div>
+  <div class="band blue"><b>取消：</b>用編號找到 Booking → isOwnedBy() 確認本人 → 檢查是不是已到使用日</div>
+  <div class="footer"><span>校園教室借用系統｜期末專題（精簡版 SDD）</span><span>5</span></div>
+</section>
+
+<!-- 6 Demo 1 -->
+<section class="slide">
+  <h2>Demo 1：AcceptanceCheck 驗收 13 / 13</h2>
+  <div class="demo">
+<div class="term"><span class="dim">=== 校園教室借用系統 驗收檢查（spec v1.4）===</span>
+<span class="ok">PASS AC-1.1 預約成功並配發編號B1
+PASS AC-1.2 時段重疊被拒絕，相鄰時段可以預約
+PASS AC-1.3 電腦教室單次超過3節被拒絕
+PASS AC-1.4 人數超過容量被拒絕
+PASS AC-1.5 學生每天上限4節，每人分開算
+PASS AC-1.6 教職員每天上限8節：剛好8節成功、第9節拒絕
+PASS AC-2.1 取消成功後時段可以再借，新編號B2
+PASS AC-2.2 取消不存在的預約被拒絕
+PASS AC-2.3 不能取消別人的預約
+PASS AC-2.4 使用日當天不能取消
+PASS AC-3.1 教室時段表依節次先後排列
+PASS AC-3.2 查詢某人只列出自己的2筆
+PASS AC-3.3 沒有預約時三種查詢都是空的</span>
+<span class="bold">=== 通過 13 / 13 條 ===</span></div>
+    <div class="side">
+      <h3 class="side-title">這支在做什麼</h3>
+      <div class="card"><h3>13 條 AC</h3><p>規格裡的每一條驗收條件，各對應一個檢查方法</p></div>
+      <div class="card"><h3>自動比對</h3><p>輸出訊息要和規格寫的一字不差</p></div>
+      <div class="card"><h3>故意改錯</h3><p>改壞一條規則，只有對應的 AC 變 FAIL</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>校園教室借用系統｜期末專題（精簡版 SDD）</span><span>6</span></div>
+</section>
+
+<!-- 7 Demo 2 -->
+<section class="slide">
+  <h2>Demo 2：DemoScenario 實際操作</h2>
+  <div class="demo">
+<div class="term"><span class="dim">=== 預約 ===</span>
+<span class="ok">成功：B1 陳老師 預約 A101 一般教室 第3天 第5-6節</span>
+<span class="ok">成功：B2 王小明 預約 A101 一般教室 第3天 第1-2節</span>
+<span class="no">拒絕：A101 第3天 第2-3節 時段已被預約</span>
+<span class="ok">成功：B3 李小華 預約 A101 一般教室 第3天 第3-4節</span>
+<span class="no">拒絕：電腦教室 單次最多 3 節</span>
+<span class="no">拒絕：C201 容量 40 人，不足 50 人</span>
+<span class="ok">成功：B4 陳老師 預約 H301 演講廳 第4天 第1-8節</span>
+<span class="no">拒絕：王小明 第3天 已預約 2 節，學生每天上限 4 節</span>
+<span class="no">拒絕：查無教室 Z999</span>
+<span class="dim">=== 取消 ===</span>
+<span class="no">拒絕：B2 不是 李小華 的預約</span>
+<span class="no">拒絕：B2 已到使用日，不能取消</span>
+<span class="ok">成功：已取消 B3 A101 第3天 第3-4節</span>
+<span class="no">拒絕：查無預約 B9</span>
+<span class="dim">=== 查詢 A101 第3天 ===</span>
+B2｜A101 一般教室｜第3天 第1-2節｜王小明（學生）｜30 人
+B1｜A101 一般教室｜第3天 第5-6節｜陳老師（教職員）｜40 人</div>
+    <div class="side pairs">
+      <h3 class="side-title">畫面重點</h3>
+      <div class="pair"><b>相鄰 3-4 節</b>可以借</div>
+      <div class="pair"><b>重疊 2-3 節</b>已被預約</div>
+      <div class="pair"><b>電腦教室</b>最多 3 節</div>
+      <div class="pair"><b>C201 50 人</b>容量不足</div>
+      <div class="pair"><b>取消別人的</b>拒絕</div>
+      <div class="pair"><b>使用日當天</b>不能取消</div>
+    </div>
+  </div>
+  <div class="footer"><span>校園教室借用系統｜期末專題（精簡版 SDD）</span><span>7</span></div>
+</section>
+
+<!-- 8 專案檔案 -->
+<section class="slide">
+  <h2>專案檔案</h2>
+  <div class="three files">
+    <div class="card"><div class="icon-circle"><svg style="fill:var(--navy)"><use href="#i-box"/></svg></div>
+      <h3>程式專案（IntelliJ IDEA）</h3><div class="path">classroom-booking/</div>
+      <ul><li>File → Open 資料夾即可執行</li><li>AcceptanceCheck：13 / 13</li><li>DemoScenario：展示入口</li></ul></div>
+    <div class="card"><div class="icon-circle"><svg style="fill:var(--navy)"><use href="#i-doc"/></svg></div>
+      <h3>spec.md</h3><div class="path">給 AI 的系統規格（v1.4）</div>
+      <ul><li>團隊約定、背景、R1–R8</li><li>3 個故事、13 條 AC、訊息格式</li><li>輸入契約、不做的事、類別圖</li></ul></div>
+    <div class="card"><div class="icon-circle"><svg style="fill:var(--navy)"><use href="#i-bot"/></svg></div>
+      <h3>AI_USAGE.md</h3><div class="path">AI 協同開發紀錄</div>
+      <ul><li>每次使用：時機、Prompt 摘要</li><li>採納或拒絕的理由</li><li>人工驗證、組員反思</li></ul></div>
+  </div>
+  <div class="footer"><span>校園教室借用系統｜期末專題（精簡版 SDD）</span><span>8</span></div>
+</section>
+
+<!-- 9 結尾 -->
+<section class="slide cover">
+  <svg class="logo" style="color:var(--gold);fill:var(--gold);--bg:var(--navy)"><use href="#i-cal"/></svg>
+  <h1>謝謝聆聽</h1>
+</section>
+
+</div>
+
+<div id="nav">
+  <button id="prev">←</button><span id="count">1 / 9</span><button id="next">→</button>
+  <button id="full">全螢幕</button>
+</div>
+
+<script>
+  var slides = document.querySelectorAll('.slide');
+  var stage = document.getElementById('stage');
+  var current = 0;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1456, window.innerHeight / 819) * 0.96;
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+  function show(i) {
+    if (i < 0 || i >= slides.length) return;
+    slides[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    document.getElementById('count').textContent = (current + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') show(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(current - 1);
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  stage.addEventListener('click', function (e) {
+    show(e.clientX > window.innerWidth / 2 ? current + 1 : current - 1);
+  });
+  document.getElementById('prev').onclick = function () { show(current - 1); };
+  document.getElementById('next').onclick = function () { show(current + 1); };
+  document.getElementById('full').onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  };
+  window.addEventListener('resize', fit);
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  if (start) show(start - 1);
+  window.addEventListener('hashchange', function () {
+    var n = parseInt(location.hash.slice(1), 10);
+    if (n && n - 1 !== current) show(n - 1);
+  });
+</script>
+</body>
+</html>
